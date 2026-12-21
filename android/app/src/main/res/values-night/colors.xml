@@ -1,0 +1,7 @@
+<resources>
+    <color name="bg">#000000</color>
+    <color name="accent">#A3E635</color>
+    <color name="widget_bg">#1C1C1E</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_text_2">#98989F</color>
+</resources>

@@ -1,0 +1,4 @@
+{
+  "regions": ["bom1"],
+  "functions": { "api/k.mjs": { "maxDuration": 20 } }
+}

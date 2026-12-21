@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "solar-cloud",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  // The Worker runs first for every file too, so the passcode lock covers the whole app.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "vars": {
+    "SOLARMAN_BASE": "https://indiahome.solarmanpv.com",
+    "STATION_ID": "65777909",
+    "DEVICE_ID": "259223069",
+    "START_YM": "2026-03",
+    "REGION": "IN",
+    "TZ": "Asia/Kolkata",
+    // kseb.in only answers Indian addresses, so KSEB requests go through this relay on Vercel (Mumbai). See relay/.
+    // Its key is the secret KSEB_RELAY_KEY.
+    "KSEB_RELAY": "https://solom-kseb-relay.vercel.app/api/k",
+    // Village centre (Thodannur, Vadakara), used only for the weather forecast. Not the house itself.
+    "WX_LAT": "11.58",
+    "WX_LON": "75.68"
+  },
+  // Holds KSEB bills, bill PDFs and short-lived rate counters. The id is filled in after `wrangler kv namespace create TOKENS`.
+  "kv_namespaces": [{ "binding": "TOKENS", "id": "128de78eb06048dd8cb6f6d4f5fa0066" }],
+  // The SOLARMAN session (rotating tokens) lives in one Durable Object, so renewals never race.
+  "durable_objects": { "bindings": [{ "name": "SESSION", "class_name": "Session" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Session"] }],
+  // Keep the session fresh even when nobody opens the dashboard.
+  "triggers": { "crons": ["17 */6 * * *"] },
+  "observability": { "enabled": true }
+}
